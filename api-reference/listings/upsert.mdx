@@ -266,8 +266,8 @@ Send one of the two. When both are sent, `dealerProfileId` is used.
     <ParamField body="name" type="string">
       *Nullable.* Max 120 characters. The feature as shown on the listing, for example `Navigatiesysteem`. `feature` is accepted as another name for this field.
     </ParamField>
-    <ParamField body="category" type="string" default="other">
-      *Nullable.* Max 32 characters (longer gives `422`). Free text, for example `comfort`, `safety`, `interior`, `exterior`, `technology`.
+    <ParamField body="category" default="technology" type="string">
+      _Nullable._ Max 32 characters (longer gives `422`). Okasie stores one of `comfort`, `safety`, `interior`, `exterior`, `technology`. These five are accepted in any case, and English, Dutch and French labels are mapped to them (for example `Veiligheid en beveiliging` and `Sécurité` become `safety`, `Interieur` becomes `interior`). Any other value, `null` or a missing category is stored as `technology`. The listing shows all features in one list, so the category does not change how a feature is shown.
     </ParamField>
   </Expandable>
 </ParamField>
