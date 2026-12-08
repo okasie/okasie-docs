@@ -23,7 +23,7 @@ These rules apply to every field below.
 
 - **Unknown fields are ignored.** A field that is not listed on this page is dropped without an error.
 - **Numbers** may be sent as a JSON number or as a numeric string (`19995`, `"19995"`, `"19995.50"`). Use a dot as decimal separator and no thousands separator. Whole-number fields (marked *integer*) refuse decimals with `422`.
-- **0 means "not known"** for `mileage`, `powerKw`, `co2Emission`, `fuelConsumption`, `weight`, `previousOwners` and `warrantyMonths`: Okasie stores it as empty.
+- **0 means "not known"** for `powerKw`, `co2Emission`, `fuelConsumption`, `weight`, `previousOwners` and `warrantyMonths`: Okasie stores it as empty. For `mileage`, `0` is a mileage: 0 km, a new car.
 - **Booleans** (`serviceHistory`, `warranty`, `isLightCommercial`) must be JSON `true` or `false`. The string `"true"` is refused with `422`.
 - **`null`**: only the fields marked *nullable* accept `null`. For any other text field `null` is refused with `422`; for `year`, `doors` and `seats` it is refused as well. When you have no value, leave the field out.
 - **Text** is trimmed. A text that is empty after trimming is stored as empty.
@@ -130,15 +130,15 @@ Send one of the two. When both are sent, `dealerProfileId` is used.
 </ParamField>
 
 <ParamField body="year" type="integer">
-  Model year, from 1900 up to next year. Outside that range, `0` and `null` give `422`.
+  Model year, from 1900 up to next year. Outside that range, `0` and `null` give `422`. **Required**, unless `firstRegistration` carries the year: Okasie then takes the year from it. Without either, `400 INVALID_YEAR`.
 </ParamField>
 
 <ParamField body="firstRegistration" type="string">
-  Max 10 characters. Date of first registration. Not validated and stored as sent; use `YYYY-MM-DD` (or `YYYY-MM`) so the site can sort and filter on it.
+  Max 10 characters. Date of first registration. Stored as sent; use `YYYY-MM-DD` (or `YYYY-MM`) so the site can sort and filter on it. When `year` is not sent, its year is used as `year`; `2019-05-14`, `2019-05`, `14/05/2019`, `05/2019`, `14-05-2019` and `2019` are all read as 2019.
 </ParamField>
 
 <ParamField body="mileage" type="integer">
-  Odometer reading in km, `0` or more. `0` is stored as empty.
+  Odometer reading in km, `0` or more; send `0` for a new car. **Required** (`400 INVALID_MILEAGE`).
 </ParamField>
 
 <ParamField body="fuelType" type="string">
@@ -335,6 +335,8 @@ curl -X PUT "https://www.okasie.be/api/external/v1/listings/DV-123456" \
     "status": "active",
     "title": "Volkswagen Golf 1.5 TSI Life",
     "price": 21950,
+    "year": 2022,
+    "mileage": 38500,
     "postalCode": "9000",
     "city": "Gent"
   }'
@@ -493,6 +495,8 @@ Errors use the body `{"error": {"code", "message"}}`. The checks run in this ord
 | 400 | `INVALID_PROFILE` | No dealer found for `dealerProfileId` / `dealerLocationCode` |
 | 403 | `PROFILE_FORBIDDEN` | The dealer is not linked to your key |
 | 400 | `INVALID_LOCATION` | `postalCode` or `city` is missing, or `province` is missing for a postal code that is not a 4-digit Belgian code |
+| 400 | `INVALID_YEAR` | Neither `year` nor a `firstRegistration` with a year was sent |
+| 400 | `INVALID_MILEAGE` | `mileage` is missing |
 | 409 | `REFERENCE_OWNED_BY_OTHER_DEALER` | Keys limited to approved dealers only: this reference is already used by your key for a listing of another dealer |
 | 409 | `LISTING_LIMIT_REACHED` | The resulting status is `active` and the dealer's plan has no free place. Nothing was saved |
 | 409 | `DEALER_PLAN_REQUIRED` | The resulting status is `active` and the dealer has no active plan. Nothing was saved |

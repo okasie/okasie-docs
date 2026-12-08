@@ -34,7 +34,7 @@ A `200` response with the dealer in `data` (its Dealer ID in `locationCode`) mea
 
 ## Step 2: Publish a car
 
-Choose your own reference for the car (here `DV-123456`) and `PUT` it. `title`, the dealer, `postalCode` and `city` are always required; `price` is required for an active car.
+Choose your own reference for the car (here `DV-123456`) and `PUT` it. `title`, the dealer, `year` (or a `firstRegistration` that carries it), `mileage` (`0` for a new car), `postalCode` and `city` are always required; `price` is required for an active car.
 
 <CodeGroup>
 ```bash cURL
