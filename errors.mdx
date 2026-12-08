@@ -76,6 +76,8 @@ Some codes add fields next to `code` and `message`:
 | `INVALID_PROFILE` | 400 | PUT, bulk item | No dealer found for `dealerProfileId` / `dealerLocationCode`. The message reads "dealerProfileId or dealerLocationCode is required" also when the Dealer ID is unknown |
 | `PROFILE_FORBIDDEN` | 403 | PUT, DELETE, status, bulk item | The dealer is not (or no longer) linked to your key |
 | `INVALID_LOCATION` | 400 | PUT, bulk item | `postalCode` or `city` missing, or `province` missing for a postal code that is not a 4-digit Belgian code. The message is in Dutch: "province, city en postalCode zijn verplicht voor een listing" |
+| `INVALID_YEAR` | 400 | PUT, bulk item | Neither `year` nor a `firstRegistration` with a year was sent |
+| `INVALID_MILEAGE` | 400 | PUT, bulk item | `mileage` missing (send `0` for a new car) |
 | `NOT_FOUND` | 404 | DELETE, status | Your key has no listing with this reference |
 | `REFERENCE_OWNED_BY_OTHER_DEALER` | 409 | PUT, bulk item | Keys limited to approved dealers only: your key already uses this reference for a car of another dealer. Use a new reference |
 | `LISTING_LIMIT_REACHED` | 409 | PUT, bulk item | The car would be `active` but the dealer's plan has no free place. Nothing was saved. Send it as `draft` or ask the dealer to upgrade |
